@@ -1,6 +1,6 @@
 # Neuralis-Black-geo
 
-Next.js 14 + TypeScript SaaS starter prepared for:
+Next.js 15 + TypeScript SaaS starter prepared for:
 
 - local development
 - Vercel deployment
@@ -9,7 +9,7 @@ Next.js 14 + TypeScript SaaS starter prepared for:
 
 ## Tech Stack
 
-- Next.js 14 (App Router)
+- Next.js 15 (App Router)
 - TypeScript
 - CSS modules
 - Anthropic SDK (`@anthropic-ai/sdk`) for `/api/audit`
