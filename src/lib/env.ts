@@ -5,7 +5,7 @@ export function getAppUrl(): string {
   if (!rawUrl) return DEFAULT_APP_URL;
 
   try {
-    return new URL(rawUrl).toString();
+    return new URL(rawUrl).href;
   } catch {
     return DEFAULT_APP_URL;
   }

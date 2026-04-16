@@ -11,7 +11,10 @@ import {
 
 export const runtime = "nodejs";
 
-const WINDOW_MS = 60_000;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const DEFAULT_ANTHROPIC_MODEL = "claude-3-haiku-20240307";
+// NOTE: This in-memory limiter is intentionally lightweight for local/dev usage.
+// For multi-instance production deployments, switch to shared storage (e.g. Redis/KV).
 const freeTierUsage = new Map<string, { count: number; resetAt: number }>();
 
 type AuditPayload = {
@@ -20,17 +23,34 @@ type AuditPayload = {
 };
 
 function getClientIp(request: Request): string {
+  const vercelForwardedFor = request.headers.get("x-vercel-forwarded-for");
+  if (vercelForwardedFor) {
+    return vercelForwardedFor.split(",")[0]?.trim() || "local";
+  }
+
+  const realIp = request.headers.get("x-real-ip");
+  if (realIp) return realIp.trim();
+
   const forwardedFor = request.headers.get("x-forwarded-for");
   return forwardedFor?.split(",")[0]?.trim() || "local";
 }
 
+function cleanupExpiredRateLimitEntries(now: number): void {
+  freeTierUsage.forEach((usage, ip) => {
+    if (usage.resetAt < now) {
+      freeTierUsage.delete(ip);
+    }
+  });
+}
+
 function enforceFreeTierRateLimit(ip: string): boolean {
   const now = Date.now();
+  cleanupExpiredRateLimitEntries(now);
   const current = freeTierUsage.get(ip);
   const maxRequests = getFreeTierRateLimit();
 
   if (!current || current.resetAt < now) {
-    freeTierUsage.set(ip, { count: 1, resetAt: now + WINDOW_MS });
+    freeTierUsage.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
     return true;
   }
 
@@ -94,7 +114,7 @@ export async function POST(request: Request) {
   }
 
   const completion = await anthropic.messages.create({
-    model: "claude-3-haiku-20240307",
+    model: process.env.ANTHROPIC_MODEL || DEFAULT_ANTHROPIC_MODEL,
     max_tokens: 300,
     messages: [
       {

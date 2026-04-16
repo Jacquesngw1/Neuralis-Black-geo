@@ -30,6 +30,7 @@ Create `.env.local` from `.env.example`.
 
 - `ANTHROPIC_API_KEY` (server-only): required only for live Anthropic calls.
   - If missing, `/api/audit` runs in safe stub mode.
+- `ANTHROPIC_MODEL` (server-only, optional): defaults to `claude-3-haiku-20240307`.
 - `NEXT_PUBLIC_APP_URL` (public): app URL used in metadata. Defaults safely to `http://localhost:3000`.
 - `FREE_TIER_RATE_LIMIT` (optional): free-tier requests per minute per IP (default `10`).
 
